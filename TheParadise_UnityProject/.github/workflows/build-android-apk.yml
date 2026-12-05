@@ -1,0 +1,41 @@
+name: Build THE PARADISE Android ARM64 APK (Free Cloud Build)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-android:
+    name: Build THE PARADISE v1.0 APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout THE PARADISE Repository
+        uses: actions/checkout@v4
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-TheParadise-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-TheParadise-Android-
+
+      - name: Build Android ARM64 APK via GameCI (Unity 6 LTS)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.32f1
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildMethod: TheParadise.Editor.ParadiseAndroidBuilder.BuildReleaseAPK
+          buildsPath: Builds
+
+      - name: Upload Downloadable Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: THE_PARADISE_v1.0_Android_ARM64_APK
+          path: Builds/Android/*.apk
